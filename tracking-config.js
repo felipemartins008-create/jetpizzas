@@ -10,8 +10,11 @@ window.JET_TRACKING_CONFIG = {
   SUPABASE_URL: 'https://tsdavykfxplviclvvacd.supabase.co',
   SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_VBI9GiEutc4ShkICX0d4Wg_ZYKDLhLc',
 
-  // Meta Pixel ID (ex: '1234567890123456') — encontre no Gerenciador de Eventos da Meta
-  META_PIXEL_ID: '',
+  // Meta Pixel ID (encontre no Gerenciador de Eventos da Meta)
+  META_PIXEL_ID: '1171751062454139',
+
+  // Endpoint serverless da API de Conversões (CAPI) na Vercel
+  META_CAPI_ENDPOINT: '/api/capi',
 
   // Opcional: Google Analytics 4 (ex: 'G-XXXXXXXXXX')
   GA4_MEASUREMENT_ID: '',

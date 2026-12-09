@@ -90,6 +90,51 @@
     }
   }
 
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
+  function getFbp() {
+    return getCookie('_fbp') || null;
+  }
+
+  function getFbc() {
+    const cookieFbc = getCookie('_fbc');
+    if (cookieFbc) return cookieFbc;
+    if (attribution.fbclid) {
+      return `fb.1.${Date.now()}.${attribution.fbclid}`;
+    }
+    return null;
+  }
+
+  // Send server-side event to Vercel /api/capi with matching event_id for Meta deduplication
+  function sendToCapi(eventName, eventId, customData = {}) {
+    if (!cfg.META_CAPI_ENDPOINT || !cfg.META_PIXEL_ID) return;
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;
+
+    const body = {
+      event_name: eventName,
+      event_id: eventId,
+      event_source_url: window.location.href,
+      fbp: getFbp(),
+      fbc: getFbc(),
+      custom_data: customData,
+    };
+
+    try {
+      fetch(cfg.META_CAPI_ENDPOINT, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).catch(() => {});
+      logDebug(`Meta CAPI -> ${eventName}`, body);
+    } catch {
+      // never block UI
+    }
+  }
+
   // First-Party Tracking: Send event directly to Supabase (keepalive ensures zero dropped clicks)
   function sendToSupabase(eventName, extra = {}) {
     if (!cfg.SUPABASE_URL || !cfg.SUPABASE_PUBLISHABLE_KEY) return;
@@ -161,6 +206,7 @@
     window.fbq('init', pixelId);
     const pvId = generateEventId('pv');
     window.fbq('track', 'PageView', basePayload, { eventID: pvId });
+    sendToCapi('PageView', pvId, basePayload);
     logDebug('Meta Standard: PageView', { ...basePayload, eventID: pvId });
   }
 
@@ -212,10 +258,13 @@
 
     if (typeof window.fbq === 'function') {
       if (standardName) {
-        window.fbq('track', standardName, payload, { eventID: `${eventID}_std` });
+        const stdId = `${eventID}_std`;
+        window.fbq('track', standardName, payload, { eventID: stdId });
+        sendToCapi(standardName, stdId, payload);
       }
       if (customName) {
         window.fbq('trackCustom', customName, payload, { eventID });
+        sendToCapi(customName, eventID, payload);
       }
     }
 
