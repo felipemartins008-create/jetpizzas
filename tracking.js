@@ -281,22 +281,23 @@
   // Expose helper globally so script.js can track share buttons too
   window.JetTrack = trackEvent;
 
-  // Map each button's data-track-event to Meta Standard Event + rich metadata
+  // Map each ordering button to Meta Standard Event 'Contact' (Entrar em contato)
+  // so Meta Ads optimizes on ALL ordering clicks, while keeping individual custom events!
   const EVENT_MAP = {
     ClickWhatsApp: {
       standardName: 'Contact',
       params: { content_name: 'WhatsApp Jundiai', content_category: 'order_channel', channel: 'whatsapp' },
     },
     ClickCardapioSite: {
-      standardName: 'InitiateCheckout',
+      standardName: 'Contact',
       params: { content_name: 'Cardapio Site', content_category: 'order_channel', channel: 'site' },
     },
     ClickAppiOS: {
-      standardName: 'Lead',
+      standardName: 'Contact',
       params: { content_name: 'App iPhone', content_category: 'app_download', channel: 'app_ios' },
     },
     ClickAppAndroid: {
-      standardName: 'Lead',
+      standardName: 'Contact',
       params: { content_name: 'App Android', content_category: 'app_download', channel: 'app_android' },
     },
     ClickTelefoneJundiai: {
