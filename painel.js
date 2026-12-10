@@ -46,7 +46,7 @@
   const logoutBtn = document.getElementById('logout-btn');
   const lastUpdatedEl = document.getElementById('last-updated');
   const copyUtmBtn = document.getElementById('copy-utm-btn');
-  const metaUtmCode = document.getElementById('meta-utm-code');
+  const META_UTM_STRING = 'utm_source=meta&utm_medium={{placement}}&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}';
 
   const filterCampaign = document.getElementById('filter-campaign');
   const filterAdset = document.getElementById('filter-adset');
@@ -684,19 +684,19 @@
   refreshBtn.addEventListener('click', () => loadDashboard());
   exportCsvBtn.addEventListener('click', () => exportCsv());
 
-  if (copyUtmBtn && metaUtmCode) {
+  if (copyUtmBtn) {
     copyUtmBtn.addEventListener('click', async () => {
-      const text = metaUtmCode.textContent.trim();
       try {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(META_UTM_STRING);
       } catch {
-        const range = document.createRange();
-        range.selectNodeContents(metaUtmCode);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
+        const ta = document.createElement('textarea');
+        ta.value = META_UTM_STRING;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
         document.execCommand('copy');
-        sel.removeAllRanges();
+        document.body.removeChild(ta);
       }
       copyUtmBtn.textContent = 'Copiado!';
       copyUtmBtn.classList.add('is-copied');
